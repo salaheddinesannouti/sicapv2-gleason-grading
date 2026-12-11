@@ -1,0 +1,10 @@
+# Python and Jupyter
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+
+# Local datasets and training outputs
+/data/
+/runs/
+*.pth
+*.pt
