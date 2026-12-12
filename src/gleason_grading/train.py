@@ -41,7 +41,9 @@ def evaluate(loader, model, loss_func, device):
 
     avg_loss = total_loss / total_weight
     accuracy = total_correct / total_examples
-    val_kappa = cks(actual_vals, model_preds, weights="quadratic")
+    
+    # Convert the NumPy scalar to a Python float for checkpoint serialization.
+    val_kappa = float(cks(actual_vals, model_preds, weights="quadratic"))
 
     return avg_loss, accuracy, val_kappa
 
