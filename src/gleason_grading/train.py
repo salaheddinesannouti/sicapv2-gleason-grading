@@ -82,6 +82,7 @@ def train(
             model.layer2.eval()
 
         train_loss = 0.0
+        total_weight = 0.0
         train_correct = 0
 
         for X_batch, y_batch in train_loader:
@@ -96,9 +97,20 @@ def train(
 
             preds = logits.argmax(dim=1)
             train_correct += (preds == y_batch).sum().item()
-            train_loss += loss.item() * len(y_batch)
 
-        avg_train_loss = train_loss / total_train
+            # Recover the denominator used by CrossEntropyLoss for this batch.
+            # Without class weights, the denominator is the number of images.
+            batch_weight = len(y_batch)
+
+            if loss_func.weight is not None:
+                # Retrieve the weight of each target class and sum over the batch.
+                batch_weight = loss_func.weight[y_batch].sum().item()
+
+            # Recover the weighted loss sum before accumulating it across batches.
+            train_loss += loss.item() * batch_weight
+            total_weight += batch_weight
+
+        avg_train_loss = train_loss / total_weight
         train_acc = train_correct / total_train
 
         # --- Validation ---
